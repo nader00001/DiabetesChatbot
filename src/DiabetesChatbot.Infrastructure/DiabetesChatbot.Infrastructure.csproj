@@ -5,6 +5,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiabetesChatbot.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\DiabetesChatbot.Application\DiabetesChatbot.Application.csproj" />
     <ProjectReference Include="..\DiabetesChatbot.Domain\DiabetesChatbot.Domain.csproj" />
   </ItemGroup>

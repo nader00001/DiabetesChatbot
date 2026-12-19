@@ -1,4 +1,6 @@
 using DiabetesChatbot.Application.Common.Interfaces;
+using DiabetesChatbot.Infrastructure.Ai;
+using DiabetesChatbot.Infrastructure.Options;
 using DiabetesChatbot.Infrastructure.Persistence;
 using DiabetesChatbot.Infrastructure.Repositories;
 using DiabetesChatbot.Infrastructure.Services;
@@ -17,10 +19,37 @@ public static class DependencyInjection
 
         services.AddScoped<IPatientRepository, PatientRepository>();
         services.AddScoped<IConversationRepository, ConversationRepository>();
-        services.AddScoped<IPasswordService, PasswordService>();
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IAiChatService, PlaceholderAiChatService>();
+        services.AddSingleton<IPasswordService, PasswordService>();
+        services.AddSingleton(TimeProvider.System);
+
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(o => o.Secret.Length >= 32, "Jwt:Secret must be at least 32 characters long.")
+            .ValidateOnStart();
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
+
+        AddAiProvider(services, configuration);
 
         return services;
+    }
+
+    private static void AddAiProvider(IServiceCollection services, IConfiguration configuration)
+    {
+        var gemini = configuration.GetSection(GeminiOptions.SectionName);
+        services.Configure<GeminiOptions>(gemini);
+
+        if (string.IsNullOrWhiteSpace(gemini["ApiKey"]))
+        {
+            // No key configured: the API still runs end-to-end with a deterministic offline answer.
+            services.AddScoped<IAiChatService, PlaceholderAiChatService>();
+            return;
+        }
+
+        services.AddHttpClient<IAiChatService, GeminiAiChatService>((sp, client) =>
+        {
+            var options = gemini.Get<GeminiOptions>() ?? new GeminiOptions();
+            client.BaseAddress = new Uri(options.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        });
     }
 }
