@@ -1,6 +1,6 @@
-# DiabetesChatbot — AI assistant for diabetic patients
+# Diabetes AI Assistant — AI assistant for diabetic patients
 
-![CI](https://github.com/nader00001/DiabetesChatbot/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/nader00001/diabetes-ai-assistant/actions/workflows/ci.yml/badge.svg)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4)
