@@ -1,3 +1,5 @@
+using DiabetesChatbot.Domain.Entities;
+
 namespace DiabetesChatbot.Application.Common.Models;
 
 public sealed record AuthResult(
@@ -6,3 +8,13 @@ public sealed record AuthResult(
     string TypeDiabete,
     string Role,
     string Token);
+
+internal static class AuthResultFactory
+{
+    public static AuthResult Create(Patient patient, string token) => new(
+        patient.Id,
+        patient.Telephone,
+        patient.TypeDiabete.ToString().ToLowerInvariant(),
+        patient.Role.ToString().ToLowerInvariant(),
+        token);
+}

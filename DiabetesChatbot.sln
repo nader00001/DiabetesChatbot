@@ -11,7 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiabetesChatbot.Infrastruct
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiabetesChatbot.Api", "src\DiabetesChatbot.Api\DiabetesChatbot.Api.csproj", "{44444444-4444-4444-4444-444444444444}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiabetesChatbot.UnitTests", "tests\DiabetesChatbot.UnitTests\DiabetesChatbot.UnitTests.csproj", "{CA7E5826-E8F2-4A4F-B31C-49180AB54902}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -36,6 +38,7 @@ Global
 		{11111111-1111-1111-1111-111111111111}.Release|x86.ActiveCfg = Release|Any CPU
 		{11111111-1111-1111-1111-111111111111}.Release|x86.Build.0 = Release|Any CPU
 		{22222222-2222-2222-2222-222222222222}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22222222-2222-2222-2222-222222222222}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{22222222-2222-2222-2222-222222222222}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{22222222-2222-2222-2222-222222222222}.Debug|x64.Build.0 = Debug|Any CPU
 		{22222222-2222-2222-2222-222222222222}.Debug|x86.ActiveCfg = Debug|Any CPU
@@ -70,11 +73,23 @@ Global
 		{44444444-4444-4444-4444-444444444444}.Release|x64.Build.0 = Release|Any CPU
 		{44444444-4444-4444-4444-444444444444}.Release|x86.ActiveCfg = Release|Any CPU
 		{44444444-4444-4444-4444-444444444444}.Release|x86.Build.0 = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|x64.Build.0 = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Debug|x86.Build.0 = Debug|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|x64.ActiveCfg = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|x64.Build.0 = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|x86.ActiveCfg = Release|Any CPU
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
-	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {BFC17011-983C-40AA-B542-C1D4E473A2E4}
+	GlobalSection(NestedProjects) = preSolution
+		{CA7E5826-E8F2-4A4F-B31C-49180AB54902} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

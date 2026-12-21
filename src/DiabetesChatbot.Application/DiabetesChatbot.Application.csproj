@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="DiabetesChatbot.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\DiabetesChatbot.Domain\DiabetesChatbot.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>

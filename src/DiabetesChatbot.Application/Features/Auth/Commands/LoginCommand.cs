@@ -13,15 +13,12 @@ public sealed class LoginCommandHandler(
 {
     public async Task<AuthResult?> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var patient = await patients.GetByTelephoneAsync(request.Telephone, cancellationToken);
+        var patient = await patients.GetByTelephoneAsync(request.Telephone.Trim(), cancellationToken);
+
+        // Same response for "unknown phone" and "wrong password" to avoid account enumeration.
         if (patient is null || !passwords.Verify(request.Password, patient.PasswordHash))
             return null;
 
-        return new AuthResult(
-            patient.Id,
-            patient.Telephone,
-            patient.TypeDiabete.ToString().ToLowerInvariant(),
-            patient.Role.ToString().ToLowerInvariant(),
-            jwt.CreateToken(patient));
+        return AuthResultFactory.Create(patient, jwt.CreateToken(patient));
     }
 }
