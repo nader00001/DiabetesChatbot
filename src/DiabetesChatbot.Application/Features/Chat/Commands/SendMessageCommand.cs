@@ -49,7 +49,9 @@ public sealed class SendMessageCommandHandler(
             ExtractCategories(result.Intention),
             result.Confidence,
             result.Emergency,
-            ["Google Gemini", "Base diabète"],
+            result.SourcePage.HasValue
+                ? ["OpenAI", $"Base diabète — page {result.SourcePage.Value}"]
+                : ["OpenAI", "Base diabète"],
             DateTime.UtcNow);
     }
 

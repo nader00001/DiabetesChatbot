@@ -9,9 +9,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<Treatment> Treatments => Set<Treatment>();
+    public DbSet<MedicalKnowledge> MedicalKnowledge => Set<MedicalKnowledge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AppDbContext).Assembly);
+
+        modelBuilder.Entity<Patient>()
+            .Property(p => p.Id)
+            .HasColumnName("id");
     }
 }
