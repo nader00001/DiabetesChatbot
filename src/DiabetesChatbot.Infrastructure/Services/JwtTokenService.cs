@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace DiabetesChatbot.Infrastructure.Services;
 
-public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider clock) : IJwtTokenService
+public class JwtTokenService(IOptions<JwtOptions> options, TimeProvider clock) : IJwtTokenService
 {
     private readonly JwtOptions _options = options.Value;
 

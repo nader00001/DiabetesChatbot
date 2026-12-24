@@ -1,121 +1,103 @@
+using DiabetesChatbot.Api.Extensions;
 using DiabetesChatbot.Application.Common.Models;
 using DiabetesChatbot.Application.Features.Auth.Commands;
+using DiabetesChatbot.Application.Features.Patients.Commands;
+using DiabetesChatbot.Application.Features.Patients.Queries;
 using DiabetesChatbot.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
 
 namespace DiabetesChatbot.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[AllowAnonymous]
 [Produces("application/json")]
-public sealed class AuthController(ISender sender) : ControllerBase
+public class AuthController(ISender sender) : ControllerBase
 {
-    /// <summary>Creates a patient account and returns a JWT.</summary>
+    /// <summary>Crée un compte patient et renvoie un JWT.</summary>
+    [AllowAnonymous]
     [HttpPost("register")]
     [ProducesResponseType<AuthResult>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<AuthResult>> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthResult>> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new RegisterPatientCommand(
-            request.Telephone, request.Password, request.Sexe, request.TypeDiabete,
-            request.Age, request.DateDiagnostic, request.Poids, request.Taille), cancellationToken);
+        var command = new RegisterPatientCommand(
+            request.Telephone,
+            request.Password,
+            request.Sexe,
+            request.TypeDiabete,
+            request.Age,
+            request.DateDiagnostic,
+            request.Poids,
+            request.Taille);
 
+        var result = await sender.Send(command, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    /// <summary>Authenticates a patient with phone number and password.</summary>
+    /// <summary>Connecte un patient avec son téléphone et son mot de passe.</summary>
+    [AllowAnonymous]
     [HttpPost("login")]
     [ProducesResponseType<AuthResult>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AuthResult>> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<AuthResult>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new LoginCommand(request.Telephone, request.Password), cancellationToken);
-        return result is null
-            ? Unauthorized(new { message = "Téléphone ou mot de passe incorrect" })
-            : Ok(result);
+        if (result is null)
+        {
+            return Problem(
+                title: "Non authentifié",
+                detail: "Téléphone ou mot de passe incorrect.",
+                statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        return result;
     }
 
+    /// <summary>Renvoie le profil du patient connecté.</summary>
     [Authorize]
     [HttpGet("me")]
-    public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
-    {
-        var patientId = GetPatientId();
-        var result = await sender.Send(new GetPatientProfileQuery(patientId), cancellationToken);
-        return result is null ? NotFound() : Ok(result);
-    }
+    [ProducesResponseType<PatientProfileDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PatientProfileDto>> GetProfile(CancellationToken cancellationToken) =>
+        await sender.Send(new GetPatientProfileQuery(User.GetPatientId()), cancellationToken);
 
+    /// <summary>Met à jour le profil médical du patient connecté.</summary>
     [Authorize]
     [HttpPut("me")]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken)
+    [ProducesResponseType<PatientProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PatientProfileDto>> UpdateProfile(UpdateProfileRequest request, CancellationToken cancellationToken)
     {
-        var patientId = GetPatientId();
-        var result = await sender.Send(new UpdatePatientProfileCommand(
-            patientId,
+        var command = new UpdatePatientProfileCommand(
+            User.GetPatientId(),
             request.Age,
             request.Sexe,
             request.TypeDiabete,
             request.DateDiagnostic,
             request.Poids,
-            request.Taille), cancellationToken);
+            request.Taille);
 
-        return result is null ? NotFound() : Ok(result);
-    }
-
-    private Guid GetPatientId()
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.Parse(value ?? throw new UnauthorizedAccessException());
+        return await sender.Send(command, cancellationToken);
     }
 }
 
-public sealed class UpdateProfileRequest
-{
-    public string? Sexe { get; init; }
-    public DiabetesType? TypeDiabete { get; init; }
-    public int? Age { get; init; }
-    public DateTime? DateDiagnostic { get; init; }
-    public decimal? Poids { get; init; }
-    public decimal? Taille { get; init; }
-}
+public record LoginRequest(string Telephone, string Password);
 
-public sealed class RegisterPatientRequest
-{
-    [Required]
-    public string Telephone { get; init; } = string.Empty;
-
-    [Required]
-    [MinLength(8)]
-    public string Password { get; init; } = string.Empty;
-
-    [Required]
-    public string Sexe { get; init; } = string.Empty;
-
-    public DiabetesType TypeDiabete { get; init; }
-
-    [Range(0, 150)]
-    public int? Age { get; init; }
-
-    public DateTime? DateDiagnostic { get; init; }
-
-    [Range(typeof(decimal), "0.01", "1000")]
-    public decimal? Poids { get; init; }
-
-    [Range(typeof(decimal), "0.01", "300")]
-    public decimal? Taille { get; init; }
-}
-
-public sealed record LoginRequest(string Telephone, string Password);
-
-public sealed record RegisterRequest(
+public record RegisterRequest(
     string Telephone,
     string Password,
     string Sexe,
     DiabetesType TypeDiabete,
+    int? Age = null,
+    DateTime? DateDiagnostic = null,
+    decimal? Poids = null,
+    decimal? Taille = null);
+
+public record UpdateProfileRequest(
+    string? Sexe = null,
+    DiabetesType? TypeDiabete = null,
     int? Age = null,
     DateTime? DateDiagnostic = null,
     decimal? Poids = null,

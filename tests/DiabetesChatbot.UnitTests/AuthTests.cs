@@ -6,7 +6,7 @@ using DiabetesChatbot.Infrastructure.Services;
 
 namespace DiabetesChatbot.UnitTests;
 
-public sealed class AuthTests
+public class AuthTests
 {
     private readonly InMemoryPatientRepository _patients = new();
     private readonly PasswordService _passwords = new();
@@ -61,10 +61,10 @@ public sealed class AuthTests
     }
 
     [Theory]
-    [InlineData("abc", "Secret123", "homme")]          // invalid phone
-    [InlineData("+21620000000", "short1", "homme")]    // password too short
+    [InlineData("abc", "Secret123", "homme")]          // téléphone invalide
+    [InlineData("+21620000000", "short1", "homme")]    // mot de passe trop court
     [InlineData("+21620000000", "NoDigitsHere", "homme")]
-    [InlineData("+21620000000", "Secret123", "x")]     // unknown sex
+    [InlineData("+21620000000", "Secret123", "x")]     // sexe inconnu
     public void Invalid_registration_is_rejected(string telephone, string password, string sexe)
     {
         var result = new RegisterPatientCommandValidator()

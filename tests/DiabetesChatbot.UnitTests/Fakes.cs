@@ -10,7 +10,7 @@ internal static class TestData
         new(telephone, "hash", "homme", DiabetesType.Type1, age: 30);
 }
 
-internal sealed class InMemoryPatientRepository : IPatientRepository
+internal class InMemoryPatientRepository : IPatientRepository
 {
     public List<Patient> Items { get; } = [];
     public int SaveCount { get; private set; }
@@ -37,7 +37,7 @@ internal sealed class InMemoryPatientRepository : IPatientRepository
     }
 }
 
-internal sealed class InMemoryConversationRepository : IConversationRepository
+internal class InMemoryConversationRepository : IConversationRepository
 {
     public List<Conversation> Items { get; } = [];
 
@@ -56,7 +56,7 @@ internal sealed class InMemoryConversationRepository : IConversationRepository
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
 
-internal sealed class StubAiChatService(AiChatResult result) : IAiChatService
+internal class StubAiChatService(AiChatResult result) : IAiChatService
 {
     public string? LastQuestion { get; private set; }
 
@@ -67,7 +67,7 @@ internal sealed class StubAiChatService(AiChatResult result) : IAiChatService
     }
 }
 
-internal sealed class FakeJwtTokenService : IJwtTokenService
+internal class FakeJwtTokenService : IJwtTokenService
 {
     public string CreateToken(Patient patient) => $"token-{patient.Id}";
 }

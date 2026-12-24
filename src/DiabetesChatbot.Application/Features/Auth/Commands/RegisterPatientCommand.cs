@@ -7,7 +7,7 @@ using MediatR;
 
 namespace DiabetesChatbot.Application.Features.Auth.Commands;
 
-public sealed record RegisterPatientCommand(
+public record RegisterPatientCommand(
     string Telephone,
     string Password,
     string Sexe,
@@ -17,7 +17,7 @@ public sealed record RegisterPatientCommand(
     decimal? Poids = null,
     decimal? Taille = null) : IRequest<AuthResult>;
 
-public sealed class RegisterPatientCommandHandler(
+public class RegisterPatientCommandHandler(
     IPatientRepository patients,
     IPasswordService passwords,
     IJwtTokenService jwt) : IRequestHandler<RegisterPatientCommand, AuthResult>

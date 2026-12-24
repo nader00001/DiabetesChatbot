@@ -3,7 +3,7 @@ using DiabetesChatbot.Infrastructure.Ai;
 
 namespace DiabetesChatbot.UnitTests;
 
-public sealed class EmergencyDetectorTests
+public class EmergencyDetectorTests
 {
     [Theory]
     [InlineData("J'ai fait un malaise ce matin")]
@@ -25,7 +25,7 @@ public sealed class EmergencyDetectorTests
         Assert.False(EmergencyDetector.IsEmergency(message));
 }
 
-public sealed class GeminiResponseParsingTests
+public class GeminiResponseParsingTests
 {
     [Fact]
     public void Valid_json_is_mapped_to_the_result()

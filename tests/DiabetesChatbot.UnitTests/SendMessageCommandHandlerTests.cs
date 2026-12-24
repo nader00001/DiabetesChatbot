@@ -5,7 +5,7 @@ using DiabetesChatbot.Domain.Enums;
 
 namespace DiabetesChatbot.UnitTests;
 
-public sealed class SendMessageCommandHandlerTests
+public class SendMessageCommandHandlerTests
 {
     private readonly InMemoryPatientRepository _patients = new();
     private readonly InMemoryConversationRepository _conversations = new();

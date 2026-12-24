@@ -1,18 +1,17 @@
 using DiabetesChatbot.Application.Common.Interfaces;
 using DiabetesChatbot.Domain.Entities;
 
-namespace DiabetesChatbot.Infrastructure.Services;
+namespace DiabetesChatbot.Infrastructure.Ai;
 
 /// <summary>
-/// Offline implementation used when no Gemini API key is configured,
-/// so the API can be run and tested locally without any external dependency.
+/// Réponse fixe du mode démonstration : permet de lancer l'API sans aucun service d'IA.
 /// </summary>
-public sealed class PlaceholderAiChatService : IAiChatService
+public class PlaceholderAiChatService : IAiChatService
 {
     public Task<AiChatResult> GenerateResponseAsync(string question, Patient patient, CancellationToken cancellationToken = default)
     {
         const string response =
-            "Mode démonstration : configurez la clé Gemini (Gemini:ApiKey) pour obtenir des réponses générées par l'IA. " +
+            "Mode démonstration : configurez Ollama ou Gemini (Ai:Provider) pour obtenir des réponses générées par l'IA. " +
             "En cas de doute sur votre traitement, consultez votre médecin.";
 
         return Task.FromResult(new AiChatResult(response, "general", 0.3, false, ["Mode démonstration"]));

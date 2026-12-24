@@ -4,9 +4,9 @@ using System.Text;
 namespace DiabetesChatbot.Application.Common.Services;
 
 /// <summary>
-/// Deterministic safety net that flags messages describing a potential diabetic emergency
-/// (severe hypo/hyperglycaemia, loss of consciousness...). It runs independently of the LLM,
-/// so an emergency is never missed because the model answered with low confidence.
+/// Repère par des règles simples les messages décrivant une possible urgence diabétique
+/// (glycémie critique, perte de connaissance...). Indépendant de l'IA, il sert de filet de sécurité
+/// quand le modèle ne détecte pas l'urgence.
 /// </summary>
 public static class EmergencyDetector
 {
@@ -32,18 +32,18 @@ public static class EmergencyDetector
     }
 
     /// <summary>
-    /// Detects glucose values outside the safe range, e.g. "0.5 g/l", "45 mg/dl" or "350 mg/dl".
+    /// Repère une glycémie hors de la zone sûre, par exemple « 0,5 g/l », « 45 mg/dl » ou « 350 mg/dl ».
     /// </summary>
     private static bool ContainsCriticalGlucose(string text)
     {
         var tokens = text.Split([' ', ';', ':', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries);
         for (var i = 0; i < tokens.Length; i++)
         {
-            // "0,5" is the French decimal notation; trailing punctuation is ignored.
+            // « 0,5 » est la notation décimale française ; la ponctuation finale est ignorée.
             var token = tokens[i].TrimEnd(',', '.', '!', '?').Replace(',', '.');
             var unit = i + 1 < tokens.Length ? tokens[i + 1].TrimEnd(',', '.', '!', '?') : string.Empty;
 
-            // Value and unit may be glued together ("45mg/dl").
+            // La valeur et l'unité peuvent être collées (« 45mg/dl »).
             foreach (var u in new[] { "mg/dl", "g/l" })
             {
                 if (token.EndsWith(u, StringComparison.Ordinal))
@@ -65,6 +65,7 @@ public static class EmergencyDetector
         return false;
     }
 
+    /// <summary>Met en minuscules et retire les accents.</summary>
     private static string Normalize(string input)
     {
         var decomposed = input.ToLowerInvariant().Normalize(NormalizationForm.FormD);

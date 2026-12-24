@@ -4,6 +4,7 @@ namespace DiabetesChatbot.Domain.Entities;
 
 public class Message
 {
+    // Requis par Entity Framework.
     private Message() { }
 
     public Message(Guid conversationId, MessageRole role, string content)

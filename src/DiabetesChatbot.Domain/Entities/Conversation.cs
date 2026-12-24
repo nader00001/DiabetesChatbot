@@ -2,6 +2,7 @@ namespace DiabetesChatbot.Domain.Entities;
 
 public class Conversation
 {
+    // Requis par Entity Framework.
     private Conversation() { }
 
     public Conversation(Guid patientId)

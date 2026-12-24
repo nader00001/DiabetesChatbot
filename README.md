@@ -9,13 +9,15 @@ REST API that lets diabetic patients ask everyday questions (nutrition, treatmen
 
 ## ✨ Features
 
-- **AI chat with Google Gemini**: the patient's profile (diabetes type, age, weight...) is injected into the prompt and the model answers with a strict JSON contract (answer, intention, confidence, emergency flag).
+- **Local AI chat with Ollama (RAG)**: the question is matched against a medical knowledge base (`bge-m3` embeddings), then `qwen2.5:7b` answers from the matching entries only and cites their pages.
+- **Redis cache** for the knowledge base embeddings. Patient questions are never cached, and the chatbot keeps working if Redis is down.
+- **Google Gemini alternative**: the patient's profile (diabetes type, age, weight...) is injected into the prompt and the model answers with a strict JSON contract (answer, intention, confidence, emergency flag).
 - **Emergency safety net**: a deterministic detector flags critical glucose values (`< 0.54 g/L`, `> 3 g/L`, mg/dL too) and red-flag symptoms, even if the model misses them. An emergency is never downgraded.
 - **Conversation history** per patient, stored in PostgreSQL.
 - **JWT authentication** with issuer/audience validation, role-based authorization (`Patient`, `Doctor`, `Admin`) and PBKDF2 password hashing (100k iterations, constant-time comparison).
 - **Request validation** with FluentValidation in a MediatR pipeline behavior.
 - **Consistent errors**: every failure is returned as RFC 7807 `ProblemDetails` (400 / 401 / 404 / 409 / 500).
-- **Graceful degradation**: works offline with a placeholder AI when no API key is set; provider errors never crash a request.
+- **Graceful degradation**: provider errors never crash a request, and a demo mode runs without any AI service.
 
 ## 🏗️ Architecture
 
@@ -33,14 +35,15 @@ flowchart LR
     App --> Domain[DiabetesChatbot.Domain<br/>Entities · Enums · Rules]
     Infra[DiabetesChatbot.Infrastructure] -.implements ports.-> App
     Infra --> PG[(PostgreSQL)]
-    Infra --> Gemini[Google Gemini API]
+    Infra --> Redis[(Redis)]
+    Infra --> AI[Ollama or Google Gemini]
 ```
 
 | Project | Responsibility |
 |---|---|
 | `Domain` | Entities (`Patient`, `Conversation`, `Message`, `Treatment`), enums, invariants. No dependencies. |
 | `Application` | CQRS commands/queries, validators, pipeline behaviors, ports (`IAiChatService`, repositories). |
-| `Infrastructure` | EF Core + PostgreSQL, repositories, JWT, password hashing, Gemini client. |
+| `Infrastructure` | EF Core + PostgreSQL, repositories, JWT, password hashing, Ollama and Gemini clients, Redis cache. |
 | `Api` | Controllers, authentication, error handling, Swagger. |
 | `tests/UnitTests` | xUnit tests for handlers, validators, AI parsing and the emergency detector. |
 
@@ -51,6 +54,8 @@ flowchart LR
 | `POST` | `/api/auth/register` | — | Create a patient account, returns a JWT |
 | `POST` | `/api/auth/login` | — | Log in with phone + password |
 | `POST` | `/api/chat` | Patient | Ask a question (`sessionId` optional to continue a conversation) |
+| `GET` | `/api/auth/me` | Patient | Get the current patient's profile |
+| `PUT` | `/api/auth/me` | Patient | Update the current patient's profile |
 | `GET` | `/api/chat/history` | Patient | Conversation history |
 | `GET` | `/api/patients` | Doctor / Admin | List patients |
 | `GET` | `/api/health` | — | Health check |
@@ -83,26 +88,33 @@ Content-Type: application/json
 ### With Docker (recommended)
 
 ```bash
-# optional: real AI answers (free key from https://aistudio.google.com)
-export GEMINI_API_KEY=your-key
-
+cp .env.example .env   # optional: choose the AI provider, set the JWT secret and the ports
 docker compose up --build
 ```
 
-API: http://localhost:8080 — Swagger: http://localhost:8080/swagger
+Starts the API, PostgreSQL and Redis. API: http://localhost:8080 — Swagger: http://localhost:8080/swagger
 
 ### Locally
 
-Requirements: .NET 10 SDK, PostgreSQL.
+Requirements: .NET 10 SDK, PostgreSQL, and [Ollama](https://ollama.com) for the default AI provider.
 
 ```bash
-dotnet user-secrets --project src/DiabetesChatbot.Api set "Jwt:Secret" "a-long-random-secret-of-at-least-32-chars"
-dotnet user-secrets --project src/DiabetesChatbot.Api set "Gemini:ApiKey" "your-key"   # optional
+ollama pull qwen2.5:7b
+ollama pull bge-m3
 
+dotnet user-secrets --project src/DiabetesChatbot.Api set "Jwt:Secret" "a-long-random-secret-of-at-least-32-chars"
 dotnet run --project src/DiabetesChatbot.Api
 ```
 
-The database schema is created automatically in Development.
+In Development, EF Core migrations are applied automatically at startup. The `medical_knowledge` table starts empty: until it is filled, Ollama answers with a fallback message.
+
+### Configuration
+
+| Setting | Values |
+|---|---|
+| `Ai:Provider` | `Ollama` (default), `Gemini`, `Demo` |
+| `Gemini:ApiKey` | Key from https://aistudio.google.com. Empty: demo mode |
+| `ConnectionStrings:Redis` | e.g. `localhost:6379,abortConnect=false`. Empty: in-memory cache |
 
 ### Tests
 
@@ -110,11 +122,15 @@ The database schema is created automatically in Development.
 dotnet test
 ```
 
+## ⚙️ CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) builds the solution, runs the xUnit tests and builds the Docker image. On `master`/`main`, the image is then published to `ghcr.io`.
+
 ## 🛣️ Roadmap
 
-- RAG over medical PDF guidelines (embeddings + vector search) behind the existing `IAiChatService` port
+- Import medical PDF guidelines into the knowledge base, and store embeddings with pgvector
 - Treatment management endpoints and medication reminders
-- EF Core migrations and integration tests with Testcontainers
+- Integration tests with Testcontainers
 
 ## ⚠️ Disclaimer
 

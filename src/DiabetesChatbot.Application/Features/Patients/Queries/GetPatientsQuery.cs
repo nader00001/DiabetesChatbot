@@ -4,11 +4,11 @@ using DiabetesChatbot.Domain.Enums;
 
 namespace DiabetesChatbot.Application.Features.Patients.Queries;
 
-public sealed record GetPatientsQuery : IRequest<IReadOnlyList<PatientListItem>>;
+public record GetPatientsQuery : IRequest<IReadOnlyList<PatientListItem>>;
 
-public sealed record PatientListItem(Guid Id, string Telephone, string Sexe, string TypeDiabete, string Role);
+public record PatientListItem(Guid Id, string Telephone, string Sexe, string TypeDiabete, string Role);
 
-public sealed class GetPatientsQueryHandler(IPatientRepository patients) : IRequestHandler<GetPatientsQuery, IReadOnlyList<PatientListItem>>
+public class GetPatientsQueryHandler(IPatientRepository patients) : IRequestHandler<GetPatientsQuery, IReadOnlyList<PatientListItem>>
 {
     public async Task<IReadOnlyList<PatientListItem>> Handle(GetPatientsQuery request, CancellationToken cancellationToken)
     {

@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace DiabetesChatbot.Application.Features.Chat.Validators;
 
-public sealed class SendMessageCommandValidator : AbstractValidator<SendMessageCommand>
+public class SendMessageCommandValidator : AbstractValidator<SendMessageCommand>
 {
     public const int MaxQuestionLength = 2000;
 

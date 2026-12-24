@@ -6,11 +6,18 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 10
 
@@ -19,13 +26,21 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=diabete_chatbot;Username=postgres;Password=postgres
+      ConnectionStrings__Redis: redis:6379,abortConnect=false,connectTimeout=2000
       Jwt__Secret: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
+      # Gemini sans clé = mode démonstration. "Ollama" utilise le serveur Ollama de votre machine.
+      Ai__Provider: ${AI_PROVIDER:-Gemini}
       Gemini__ApiKey: ${GEMINI_API_KEY:-}
+      Ollama__BaseUrl: http://host.docker.internal:11434/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
 
 volumes:
   pgdata:

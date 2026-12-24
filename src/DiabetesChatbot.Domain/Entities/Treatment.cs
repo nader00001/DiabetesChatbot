@@ -4,6 +4,7 @@ namespace DiabetesChatbot.Domain.Entities;
 
 public class Treatment
 {
+    // Requis par Entity Framework.
     private Treatment() { }
 
     public Treatment(Guid patientId, TreatmentType type, string medicamentNom, string dosage, string uniteDosage, string frequence, DateTime dateDebut)

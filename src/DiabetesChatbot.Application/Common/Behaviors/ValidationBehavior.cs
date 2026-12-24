@@ -4,10 +4,10 @@ using MediatR;
 namespace DiabetesChatbot.Application.Common.Behaviors;
 
 /// <summary>
-/// MediatR pipeline step that runs every FluentValidation validator registered for the request
-/// before the handler executes. Invalid requests never reach the business logic.
+/// Étape MediatR exécutée avant chaque handler : lance les validateurs de la requête.
+/// Une requête invalide n'atteint donc jamais la logique métier.
 /// </summary>
-public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
+public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {

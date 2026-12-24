@@ -1,4 +1,3 @@
-﻿
 using DiabetesChatbot.Domain.Entities;
 
 namespace DiabetesChatbot.Application.Common.Interfaces;

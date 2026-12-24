@@ -2,7 +2,7 @@ using DiabetesChatbot.Domain.Entities;
 
 namespace DiabetesChatbot.Application.Common.Models;
 
-public sealed record AuthResult(
+public record AuthResult(
     Guid PatientId,
     string Telephone,
     string TypeDiabete,

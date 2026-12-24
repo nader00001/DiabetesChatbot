@@ -1,3 +1,4 @@
+using System.Globalization;
 using DiabetesChatbot.Application.Common.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,9 @@ public static class DependencyInjection
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
+
+        // Ces messages sont affichés tels quels aux patients.
+        ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("fr");
 
         return services;
     }

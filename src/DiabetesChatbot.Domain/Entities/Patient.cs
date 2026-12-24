@@ -4,6 +4,7 @@ namespace DiabetesChatbot.Domain.Entities;
 
 public class Patient
 {
+    // Requis par Entity Framework.
     private Patient() { }
 
     public Patient(
@@ -22,7 +23,7 @@ public class Patient
         Sexe = sexe;
         TypeDiabete = typeDiabete;
         Age = age;
-        DateDiagnostic = dateDiagnostic;
+        DateDiagnostic = ToUtc(dateDiagnostic);
         Poids = poids;
         Taille = taille;
         Role = UserRole.Patient;
@@ -51,11 +52,19 @@ public class Patient
         Age = age;
         if (!string.IsNullOrWhiteSpace(sexe)) Sexe = sexe;
         if (typeDiabete.HasValue) TypeDiabete = typeDiabete.Value;
-        DateDiagnostic = dateDiagnostic;
+        DateDiagnostic = ToUtc(dateDiagnostic);
         Poids = poids;
         Taille = taille;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    // PostgreSQL n'accepte que des dates UTC. Une date sans fuseau ("2020-01-15") est considérée comme UTC.
+    private static DateTime? ToUtc(DateTime? date) => date?.Kind switch
+    {
+        null => null,
+        DateTimeKind.Unspecified => DateTime.SpecifyKind(date.Value, DateTimeKind.Utc),
+        _ => date.Value.ToUniversalTime()
+    };
 
     public void ChangePassword(string passwordHash)
     {

@@ -1,11 +1,10 @@
-﻿
 using DiabetesChatbot.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace DiabetesChatbot.Infrastructure.Persistence.Configurations;
 
-public sealed class MedicalKnowledgeConfiguration
+public class MedicalKnowledgeConfiguration
     : IEntityTypeConfiguration<MedicalKnowledge>
 {
     public void Configure(EntityTypeBuilder<MedicalKnowledge> builder)

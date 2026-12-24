@@ -7,9 +7,9 @@ using DiabetesChatbot.Domain.Enums;
 
 namespace DiabetesChatbot.Application.Features.Chat.Commands;
 
-public sealed record SendMessageCommand(Guid PatientId, string Question, Guid? SessionId) : IRequest<ChatResult>;
+public record SendMessageCommand(Guid PatientId, string Question, Guid? SessionId) : IRequest<ChatResult>;
 
-public sealed record ChatResult(
+public record ChatResult(
     Guid SessionId,
     string Reponse,
     string Intention,
@@ -19,7 +19,7 @@ public sealed record ChatResult(
     string[] Sources,
     DateTime Timestamp);
 
-public sealed class SendMessageCommandHandler(
+public class SendMessageCommandHandler(
     IPatientRepository patients,
     IConversationRepository conversations,
     IAiChatService ai) : IRequestHandler<SendMessageCommand, ChatResult>
@@ -40,7 +40,7 @@ public sealed class SendMessageCommandHandler(
 
         var result = await ai.GenerateResponseAsync(request.Question, patient, cancellationToken);
 
-        // The rule-based detector is a safety net on top of the model: an emergency is never downgraded.
+        // Il suffit que le modèle OU les règles détectent une urgence pour la signaler.
         var emergency = result.Emergency || EmergencyDetector.IsEmergency(request.Question);
         var response = emergency && !result.Emergency
             ? $"{EmergencyAdvice}\n\n{result.Response}"

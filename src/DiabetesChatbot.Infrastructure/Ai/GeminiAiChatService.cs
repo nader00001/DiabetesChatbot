@@ -11,11 +11,10 @@ using Microsoft.Extensions.Options;
 namespace DiabetesChatbot.Infrastructure.Ai;
 
 /// <summary>
-/// Google Gemini implementation of <see cref="IAiChatService"/>.
-/// The model receives the patient's profile as context and must answer with a strict JSON contract,
-/// which is parsed into an <see cref="AiChatResult"/>. Any provider failure degrades gracefully.
+/// Répond avec l'API Google Gemini. Le modèle reçoit le profil du patient et doit répondre en JSON.
+/// En cas de panne de Gemini, un message de secours est renvoyé.
 /// </summary>
-public sealed class GeminiAiChatService(
+public class GeminiAiChatService(
     HttpClient http,
     IOptions<GeminiOptions> options,
     ILogger<GeminiAiChatService> logger) : IAiChatService
@@ -41,7 +40,7 @@ public sealed class GeminiAiChatService(
 
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogWarning("Gemini returned HTTP {StatusCode}", (int)response.StatusCode);
+                logger.LogWarning("Gemini a répondu HTTP {StatusCode}.", (int)response.StatusCode);
                 return Fallback();
             }
 
@@ -52,10 +51,11 @@ public sealed class GeminiAiChatService(
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
+            // Annulation demandée par le client : ce n'est pas une panne de Gemini.
             if (cancellationToken.IsCancellationRequested)
                 throw;
 
-            logger.LogError(ex, "Gemini call failed");
+            logger.LogError(ex, "L'appel à Gemini a échoué.");
             return Fallback();
         }
     }
@@ -85,7 +85,7 @@ public sealed class GeminiAiChatService(
         }
         catch (JsonException)
         {
-            // The model answered in plain text: keep the text rather than losing the answer.
+            // Le modèle a répondu en texte simple : on garde sa réponse plutôt que de la perdre.
             return new AiChatResult(modelOutput.Trim(), "general", 0.5, false, ["Google Gemini"]);
         }
     }
@@ -120,22 +120,22 @@ public sealed class GeminiAiChatService(
         false,
         ["Service indisponible"]);
 
-    internal sealed record ModelAnswer(string Response, string? Intention, double Confidence, bool Emergency);
+    internal record ModelAnswer(string Response, string? Intention, double Confidence, bool Emergency);
 
-    internal sealed record GeminiRequest(
+    internal record GeminiRequest(
         [property: JsonPropertyName("system_instruction")] GeminiContent SystemInstruction,
         GeminiContent[] Contents,
         GeminiGenerationConfig GenerationConfig);
 
-    internal sealed record GeminiContent(
+    internal record GeminiContent(
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Role,
         GeminiPart[] Parts);
 
-    internal sealed record GeminiPart(string Text);
+    internal record GeminiPart(string Text);
 
-    internal sealed record GeminiGenerationConfig(double Temperature, string ResponseMimeType);
+    internal record GeminiGenerationConfig(double Temperature, string ResponseMimeType);
 
-    internal sealed record GeminiResponse(GeminiCandidate[]? Candidates);
+    internal record GeminiResponse(GeminiCandidate[]? Candidates);
 
-    internal sealed record GeminiCandidate(GeminiContent? Content);
+    internal record GeminiCandidate(GeminiContent? Content);
 }

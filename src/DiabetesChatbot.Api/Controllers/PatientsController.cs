@@ -9,9 +9,9 @@ namespace DiabetesChatbot.Api.Controllers;
 [Route("api/patients")]
 [Authorize(Roles = "Admin,Doctor")]
 [Produces("application/json")]
-public sealed class PatientsController(ISender sender) : ControllerBase
+public class PatientsController(ISender sender) : ControllerBase
 {
-    /// <summary>Lists all patients (medical staff only).</summary>
+    /// <summary>Liste tous les patients (réservé au personnel médical).</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<PatientListItem>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DiabetesChatbot.Infrastructure.Repositories;
 
-public sealed class ConversationRepository(AppDbContext db) : IConversationRepository
+public class ConversationRepository(AppDbContext db) : IConversationRepository
 {
     public Task<Conversation?> GetByIdAsync(Guid id, Guid patientId, CancellationToken cancellationToken = default) =>
         db.Conversations

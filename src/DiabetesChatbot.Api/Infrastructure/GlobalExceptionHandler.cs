@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace DiabetesChatbot.Api.Infrastructure;
 
 /// <summary>
-/// Translates exceptions into RFC 7807 problem details so every error has the same shape
-/// and no stack trace ever leaks to the client.
+/// Transforme les exceptions en réponses ProblemDetails (RFC 7807) : toutes les erreurs ont le même
+/// format et aucun détail technique n'est envoyé au client.
 /// </summary>
-public sealed class GlobalExceptionHandler(
+public class GlobalExceptionHandler(
     IProblemDetailsService problemDetails,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {

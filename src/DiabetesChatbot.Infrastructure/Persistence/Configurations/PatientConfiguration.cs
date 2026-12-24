@@ -4,12 +4,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace DiabetesChatbot.Infrastructure.Persistence.Configurations;
 
-public sealed class PatientConfiguration : IEntityTypeConfiguration<Patient>
+public class PatientConfiguration : IEntityTypeConfiguration<Patient>
 {
     public void Configure(EntityTypeBuilder<Patient> builder)
     {
         builder.ToTable("patients");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.Telephone).HasMaxLength(30).IsRequired();
         builder.HasIndex(x => x.Telephone).IsUnique();
         builder.Property(x => x.PasswordHash).IsRequired();
