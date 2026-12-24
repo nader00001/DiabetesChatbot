@@ -1,0 +1,111 @@
+<div class="register-page">
+  <div class="register-top">
+    <a routerLink="/login" class="back">← Retour à la connexion</a>
+    <div class="brand">
+      <div class="mark">D</div>
+      <strong>DiabèteCare</strong>
+    </div>
+    <span>Inscription Patient</span>
+  </div>
+
+  <section class="register-card">
+    <div class="kicker">CRÉER VOTRE ESPACE PATIENT</div>
+    <h1>Commençons votre suivi.</h1>
+    <p>Renseignez vos informations pour configurer votre dossier médical et personnaliser les réponses de l'assistant IA.</p>
+
+    <div *ngIf="errorMessage" class="alert-error">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="register()">
+      <div class="two">
+        <label>
+          Prénom
+          <input name="firstName" [(ngModel)]="firstName" placeholder="Votre prénom" />
+        </label>
+        <label>
+          Nom
+          <input name="lastName" [(ngModel)]="lastName" placeholder="Votre nom" />
+        </label>
+      </div>
+
+      <div class="two">
+        <label>
+          Téléphone *
+          <input
+            name="telephone"
+            [(ngModel)]="telephone"
+            placeholder="+216 12 345 678"
+            required
+            autocomplete="tel"
+          />
+        </label>
+        <label>
+          Mot de passe * (min. 8 caractères)
+          <input
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Minimum 8 caractères"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          />
+        </label>
+      </div>
+
+      <div class="two">
+        <label>
+          Sexe *
+          <select name="sexe" [(ngModel)]="sexe" required>
+            <option value="Homme">Homme</option>
+            <option value="Femme">Femme</option>
+          </select>
+        </label>
+        <label>
+          Type de diabète *
+          <select name="typeDiabete" [(ngModel)]="typeDiabete" required>
+            <option value="type1">Type 1</option>
+            <option value="type2">Type 2</option>
+            <option value="gestational">Gestationnel</option>
+            <option value="other">Autre</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="three">
+        <label>
+          Âge (ans)
+          <input name="age" type="number" [(ngModel)]="age" placeholder="Ex: 35" min="1" max="120" />
+        </label>
+        <label>
+          Poids (kg)
+          <input name="poids" type="number" step="0.1" [(ngModel)]="poids" placeholder="Ex: 75.5" />
+        </label>
+        <label>
+          Taille (cm)
+          <input name="taille" type="number" step="0.5" [(ngModel)]="taille" placeholder="Ex: 178" />
+        </label>
+      </div>
+
+      <label>
+        Date du diagnostic initial (optionnel)
+        <input name="dateDiagnostic" type="date" [(ngModel)]="dateDiagnostic" />
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" name="consent" [(ngModel)]="consent" required />
+        J’accepte les conditions d’utilisation et la politique de confidentialité de DiabèteCare.
+      </label>
+
+      <button type="submit" [disabled]="loading">
+        <span *ngIf="!loading">Créer mon compte patient →</span>
+        <span *ngIf="loading">Création en cours…</span>
+      </button>
+    </form>
+
+    <div class="medical-note">
+      🔒 Vos données de santé sont sécurisées et stockées dans la base de données médicale du backend .NET.
+    </div>
+  </section>
+</div>

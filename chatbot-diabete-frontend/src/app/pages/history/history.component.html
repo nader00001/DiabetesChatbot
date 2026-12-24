@@ -1,0 +1,79 @@
+<div class="page-head">
+  <div>
+    <div class="eyebrow">VOTRE ACTIVITÉ MÉDICALE</div>
+    <h1>Historique des conversations</h1>
+    <p>Retrouvez l’ensemble de vos échanges avec l’assistant IA enregistrés sur le backend .NET.</p>
+  </div>
+  <a class="primary" routerLink="/chatbot">✦ Nouvelle conversation</a>
+</div>
+
+<div class="history-grid">
+  <section class="panel list-panel">
+    <div class="search">
+      <span>⌕</span>
+      <input
+        [(ngModel)]="searchQuery"
+        placeholder="Rechercher dans vos échanges…"
+      />
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+      Chargement de l’historique depuis l'API .NET…
+    </div>
+
+    <div *ngIf="!loading && filteredConversations.length === 0" class="empty-state">
+      Aucune conversation trouvée.
+    </div>
+
+    <button
+      class="history-item"
+      *ngFor="let item of filteredConversations"
+      [class.selected]="selected?.id === item.id"
+      (click)="select(item)"
+    >
+      <span class="history-icon">✦</span>
+      <span class="history-copy">
+        <strong>{{ item.title }}</strong>
+        <small>{{ item.createdAt | date:'dd MMMM yyyy à HH:mm' }} • {{ item.messages.length }} messages</small>
+      </span>
+      <span>›</span>
+    </button>
+  </section>
+
+  <section class="panel detail-panel" *ngIf="selected">
+    <div class="detail-head">
+      <div>
+        <span class="detail-date">{{ selected.createdAt | date:'dd MMMM yyyy, HH:mm' }}</span>
+        <h3>{{ selected.title }}</h3>
+      </div>
+      <span class="conversation-badge">ID: {{ selected.id.slice(0, 8) }}…</span>
+    </div>
+
+    <div class="detail-messages">
+      <div
+        *ngFor="let m of selected.messages"
+        class="detail-message"
+        [class.user]="m.role === 'USER'"
+      >
+        <div class="d-avatar">{{ m.role === 'BOT' ? '✦' : patientInitial }}</div>
+        <div>
+          <span class="d-role">{{ m.role === 'BOT' ? 'Assistant DiabèteCare' : 'Vous' }} • {{ m.createdAt | date:'HH:mm' }}</span>
+          <p>{{ m.content }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <a class="continue" [routerLink]="['/chatbot']" [queryParams]="{ session: selected.id }">
+        Continuer cette discussion dans le chatbot →
+      </a>
+    </div>
+  </section>
+
+  <section class="panel detail-panel empty-detail" *ngIf="!selected && !loading">
+    <div class="empty-detail-content">
+      <span>✦</span>
+      <p>Sélectionnez une conversation à gauche pour afficher son contenu.</p>
+    </div>
+  </section>
+</div>

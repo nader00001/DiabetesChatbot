@@ -1,16 +1,20 @@
+# Lance toute l'application : docker compose up --build
+# Site : http://localhost:4200 — API : http://localhost:8080/swagger
+name: diabetecare
+
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: diabete_chatbot
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${DB_NAME:-diabete_chatbot}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Créez le fichier .env à partir de .env.example}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       retries: 10
 
@@ -22,25 +26,38 @@ services:
       retries: 10
 
   api:
-    build: .
+    build: ./DiabetesChatbot.Backend
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=diabete_chatbot;Username=postgres;Password=postgres
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__Host: db
+      Database__Name: ${DB_NAME:-diabete_chatbot}
+      Database__Username: ${DB_USER:-postgres}
+      Database__Password: ${DB_PASSWORD}
       ConnectionStrings__Redis: redis:6379,abortConnect=false,connectTimeout=2000
-      Jwt__Secret: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
+      Jwt__Secret: ${JWT_SECRET:?Créez le fichier .env à partir de .env.example}
       # Gemini sans clé = mode démonstration. "Ollama" utilise le serveur Ollama de votre machine.
       Ai__Provider: ${AI_PROVIDER:-Gemini}
       Gemini__ApiKey: ${GEMINI_API_KEY:-}
-      Ollama__BaseUrl: http://host.docker.internal:11434/
+      Gemini__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+      Ollama__BaseUrl: ${OLLAMA_URL:-http://host.docker.internal:11434/}
+      Ollama__Model: ${OLLAMA_MODEL:-qwen2.5:7b}
+      Cors__AllowedOrigins__0: ${FRONTEND_URL:-http://localhost:4200}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "${API_PORT:-8080}:8080"
+
+  frontend:
+    build: ./chatbot-diabete-frontend
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-4200}:80"
 
 volumes:
   pgdata:

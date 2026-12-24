@@ -1,0 +1,119 @@
+<div class="page-head">
+  <div>
+    <div class="eyebrow">SUIVI THÉRAPEUTIQUE</div>
+    <h1>Mes traitements</h1>
+    <p>Consultez et organisez les traitements actifs de votre dossier médical.</p>
+  </div>
+  <button class="primary" (click)="openAddModal()">＋ Ajouter un traitement</button>
+</div>
+
+<div class="note">
+  <span>💡</span>
+  <span>
+    <strong>Précision médicale :</strong> Vos traitements sont pris en compte par l’assistant IA pour contextualiser les recommandations d'hygiène de vie et la surveillance glycémique.
+  </span>
+</div>
+
+<div class="treatment-grid">
+  <article class="treatment-card" *ngFor="let t of treatments">
+    <div class="card-top">
+      <div class="med-square">
+        {{ t.medicamentType === 'insuline' ? '💉' : t.medicamentType === 'comprime' ? '💊' : '💧' }}
+      </div>
+      <span class="active">● Actif</span>
+    </div>
+
+    <h3>{{ t.medicamentNom }}</h3>
+    <p class="type">{{ t.medicamentType | titlecase }}</p>
+
+    <div class="dose">
+      <strong>{{ t.dosage }}</strong>
+      <span>{{ t.uniteDosage }}</span>
+    </div>
+
+    <div class="info">
+      <span>Fréquence</span>
+      <strong>{{ t.frequence }}</strong>
+    </div>
+
+    <div class="info">
+      <span>Horaires de prise</span>
+      <strong>{{ t.heuresPrises.length ? t.heuresPrises.join(' • ') : 'Non spécifié' }}</strong>
+    </div>
+
+    <div class="info">
+      <span>Date de début</span>
+      <strong>{{ t.dateDebut }}</strong>
+    </div>
+
+    <div class="doctor">
+      Prescrit par <strong>{{ t.prescripteur }}</strong>
+      <p *ngIf="t.notes" class="notes-txt">📝 {{ t.notes }}</p>
+    </div>
+
+    <button class="remove" (click)="remove(t.id)">Retirer ce traitement</button>
+  </article>
+</div>
+
+<!-- Modal Ajout Traitement -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h3>Nouveau traitement médical</h3>
+      <button class="close-x" (click)="closeModal()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveTreatment()">
+      <div class="modal-body">
+        <label>
+          Nom du médicament *
+          <input [(ngModel)]="newNom" name="newNom" placeholder="Ex: NovoRapid, Glucophage, Lantus…" required />
+        </label>
+
+        <div class="two-cols">
+          <label>
+            Type
+            <select [(ngModel)]="newType" name="newType">
+              <option value="insuline">Insuline</option>
+              <option value="comprime">Comprimé</option>
+              <option value="injectable">Autre injectable</option>
+            </select>
+          </label>
+          <label>
+            Dosage & Unité
+            <div class="dosage-wrap">
+              <input [(ngModel)]="newDosage" name="newDosage" placeholder="Ex: 10" />
+              <input [(ngModel)]="newUnite" name="newUnite" placeholder="UI / mg" class="unite-inp" />
+            </div>
+          </label>
+        </div>
+
+        <div class="two-cols">
+          <label>
+            Fréquence
+            <input [(ngModel)]="newFrequence" name="newFrequence" placeholder="Ex: Matin et Soir, Avant repas" />
+          </label>
+          <label>
+            Horaires (séparés par virgule)
+            <input [(ngModel)]="newHeures" name="newHeures" placeholder="Ex: 08:00, 13:00, 20:00" />
+          </label>
+        </div>
+
+        <label>
+          Médecin prescripteur
+          <input [(ngModel)]="newPrescripteur" name="newPrescripteur" placeholder="Dr. ..." />
+        </label>
+
+        <label>
+          Notes particulières
+          <textarea [(ngModel)]="newNotes" name="newNotes" rows="2" placeholder="Ex: Prendre au milieu du repas"></textarea>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeModal()">Annuler</button>
+        <button type="submit" class="btn-save" [disabled]="!newNom.trim()">Ajouter au dossier</button>
+      </div>
+    </form>
+  </div>
+</div>

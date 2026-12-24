@@ -1,0 +1,111 @@
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{{ today | date:'EEEE dd MMMM yyyy' | uppercase }}</div>
+    <h1>Bonjour {{ patient.firstName || 'Patient' }} 👋</h1>
+    <p>Bienvenue dans votre espace médical DiabèteCare. Voici un aperçu de votre suivi synchronisé.</p>
+  </div>
+  <a class="primary" routerLink="/chatbot"><span>✦</span> Poser une question</a>
+</div>
+
+<div class="hero-grid">
+  <section class="welcome-card">
+    <div>
+      <span class="soft-badge">ASSISTANT IA RAG</span>
+      <h2>Une question sur votre diabète ?</h2>
+      <p>Échangez en français ou en tunisien avec votre assistant connecté au backend ASP.NET Core et à votre base médicale.</p>
+      <a routerLink="/chatbot" class="hero-btn">Démarrer une conversation <span>→</span></a>
+    </div>
+    <div class="hero-orb"><span>✦</span></div>
+  </section>
+
+  <section class="status-card">
+    <div class="card-title-row">
+      <span>État du profil</span>
+      <span class="status-dot">● {{ patient.typeDiabete | uppercase }}</span>
+    </div>
+    <div class="status-number">{{ average }} <small>mg/dL</small></div>
+    <div class="status-label">Moyenne indicative • 7 derniers jours</div>
+    <div class="mini-bars">
+      <div *ngFor="let value of glucose; let i = index" class="bar-col">
+        <div class="bar" [style.height.%]="35 + (value - 100) * 1.4"></div>
+        <small>{{ days[i] }}</small>
+      </div>
+    </div>
+    <div class="muted-note">Données indicatives — synchronisées avec votre profil patient .NET.</div>
+  </section>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon teal">✚</div>
+    <div>
+      <span>Traitements actifs</span>
+      <strong>{{ treatments.length }}</strong>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue">◷</div>
+    <div>
+      <span>Conversations</span>
+      <strong>{{ recent.length }}</strong>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">▣</div>
+    <div>
+      <span>Messages échangés</span>
+      <strong>{{ totalMessages }}</strong>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">✓</div>
+    <div>
+      <span>Serveur .NET</span>
+      <strong>{{ auth.isBackendOnline() ? 'En ligne' : 'Actif' }}</strong>
+    </div>
+  </div>
+</div>
+
+<div class="section-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Conversations récentes</h3>
+        <p>Vos derniers échanges avec l’assistant IA</p>
+      </div>
+      <a routerLink="/history">Voir tout →</a>
+    </div>
+    <div class="conversation-row" *ngFor="let item of recent">
+      <div class="conv-icon">✦</div>
+      <div class="conv-copy">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.messages.length }} messages</span>
+      </div>
+      <span class="date">{{ item.createdAt | date:'dd/MM/yyyy' }}</span>
+    </div>
+    <div *ngIf="recent.length === 0" class="empty-hint">
+      Aucune conversation pour l’instant. <a routerLink="/chatbot">Démarrer une conversation</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>Traitements actuels</h3>
+        <p>Résumé des traitements enregistrés dans votre dossier</p>
+      </div>
+      <a routerLink="/treatments">Gérer →</a>
+    </div>
+    <div class="treatment-line" *ngFor="let t of treatments">
+      <div class="med-icon">💊</div>
+      <div class="treat-copy">
+        <strong>{{ t.medicamentNom }}</strong>
+        <span>{{ t.dosage }} {{ t.uniteDosage }} • {{ t.frequence }}</span>
+      </div>
+      <span class="active-tag">Actif</span>
+    </div>
+    <div *ngIf="treatments.length === 0" class="empty-hint">
+      Aucun traitement enregistré. <a routerLink="/treatments">Ajouter un traitement</a>
+    </div>
+  </section>
+</div>

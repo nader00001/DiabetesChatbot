@@ -1,0 +1,93 @@
+<div class="auth-page">
+  <section class="auth-visual">
+    <div class="brand">
+      <div class="mark">D</div>
+      <strong>DiabèteCare</strong>
+    </div>
+    <div class="visual-copy">
+      <span>VOTRE ESPACE DE SUIVI CONNECTÉ</span>
+      <h1>Un assistant qui vous accompagne,<br><em>en temps réel.</em></h1>
+      <p>Un espace digital intégré avec votre backend .NET et l'intelligence artificielle pour centraliser vos informations médicales, vos traitements et vos échanges avec l’assistant.</p>
+      <div class="visual-cards">
+        <div>
+          ✦
+          <span>Assistant IA RAG<br><small>Questions en français ou tunisien</small></span>
+        </div>
+        <div>
+          ◉
+          <span>Dossier médical .NET<br><small>API sécurisée avec JWT & PostgreSQL</small></span>
+        </div>
+      </div>
+    </div>
+    <div class="visual-foot">© 2026 DiabèteCare • Connecté à l'API .NET Core</div>
+  </section>
+
+  <section class="auth-form">
+    <div class="form-wrap">
+      <div class="mobile-brand">
+        <div class="mark">D</div>
+        <strong>DiabèteCare</strong>
+      </div>
+      <div class="form-kicker">ESPACE PATIENT</div>
+      <h2>Bienvenue 👋</h2>
+      <p>Connectez-vous pour accéder à votre suivi médical.</p>
+
+      <div *ngIf="errorMessage" class="alert-error">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="login()">
+        <label>
+          Numéro de téléphone
+          <input
+            name="telephone"
+            [(ngModel)]="telephone"
+            placeholder="+216 12 345 678"
+            required
+            autocomplete="tel"
+          />
+        </label>
+
+        <label>
+          Mot de passe
+          <div class="password">
+            <input
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              placeholder="Votre mot de passe"
+              required
+              autocomplete="current-password"
+            />
+            <button type="button" (click)="showPassword = !showPassword" [title]="showPassword ? 'Masquer' : 'Afficher'">
+              {{ showPassword ? '◌' : '◉' }}
+            </button>
+          </div>
+        </label>
+
+        <div class="form-options">
+          <label class="check">
+            <input type="checkbox" checked /> Se souvenir de moi
+          </label>
+        </div>
+
+        <button class="submit" type="submit" [disabled]="loading">
+          <span *ngIf="!loading">Se connecter →</span>
+          <span *ngIf="loading">Connexion en cours…</span>
+        </button>
+      </form>
+
+      <div class="separator"><span>ou</span></div>
+
+      <p class="register">
+        Vous n’avez pas encore de compte ?
+        <a routerLink="/register">Créer un compte</a>
+      </p>
+
+      <div class="demo">
+        <strong>API .NET CONNECTÉE</strong><br />
+        Connectez-vous avec vos identifiants ou utilisez le compte de test pré-rempli pour tester l'authentification JWT et l'assistant.
+      </div>
+    </div>
+  </section>
+</div>

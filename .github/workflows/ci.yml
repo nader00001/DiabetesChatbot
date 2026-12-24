@@ -9,8 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DiabetesChatbot.Backend
     steps:
       - uses: actions/checkout@v4
 
@@ -27,12 +30,38 @@ jobs:
       - name: Test
         run: dotnet test DiabetesChatbot.sln -c Release --no-build --verbosity normal
 
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chatbot-diabete-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chatbot-diabete-frontend/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+  # Pull request : les images sont seulement construites. Push sur master/main : elles sont aussi publiées.
   docker:
-    needs: build
+    needs: [backend, frontend]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    strategy:
+      matrix:
+        include:
+          - image: api
+            context: DiabetesChatbot.Backend
+          - image: frontend
+            context: chatbot-diabete-frontend
     steps:
       - uses: actions/checkout@v4
 
@@ -49,17 +78,16 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest
             type=sha
 
-      # Pull request : l'image est seulement construite. Push sur master/main : elle est aussi publiée.
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

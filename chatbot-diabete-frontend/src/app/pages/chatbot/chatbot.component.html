@@ -1,0 +1,130 @@
+<div class="chat-page">
+  <div class="chat-head">
+    <div>
+      <div class="eyebrow">ASSISTANT MÉDICAL INTELLIGENT</div>
+      <h1>Votre assistant DiabèteCare</h1>
+      <p>Un espace conversationnel connecté directement à l'API .NET et à la base de connaissances médicale.</p>
+    </div>
+    <div class="ai-status" [class.offline]="!auth.isBackendOnline()">
+      <span class="status-dot">●</span>
+      {{ auth.isBackendOnline() ? 'API .NET connectée' : 'Mode local / Démo' }}
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <aside class="chat-info">
+      <div class="assistant-card">
+        <div class="assistant-avatar">✦</div>
+        <h3>Assistant IA RAG</h3>
+        <p>Interconnecté avec le backend ASP.NET Core et la base de connaissances médicale diabétologique.</p>
+        <div class="feature">
+          <span>✓</span>
+          <div>
+            <strong>Français & Tunisien</strong>
+            <small>Compréhension naturelle en Derja ou Français</small>
+          </div>
+        </div>
+        <div class="feature">
+          <span>✓</span>
+          <div>
+            <strong>Détection d'urgence</strong>
+            <small>Alerte immédiate en cas d'hypoglycémie sévère</small>
+          </div>
+        </div>
+        <div class="feature">
+          <span>✓</span>
+          <div>
+            <strong>Historique persistant</strong>
+            <small>Sauvegarde sécurisée dans PostgreSQL</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>Information importante</strong>
+        <p>L’assistant ne remplace pas une consultation médicale et ne modifie pas les prescriptions de votre médecin.</p>
+      </div>
+
+      <button class="new-session-btn" (click)="startNewSession()">
+        ✚ Nouvelle conversation
+      </button>
+    </aside>
+
+    <section class="chat-card">
+      <div class="mode-row">
+        <div class="session-label">
+          <span class="live-dot"></span>
+          <span *ngIf="activeSessionId">Session : {{ activeSessionId.slice(0, 8) }}…</span>
+          <span *ngIf="!activeSessionId">Nouvelle conversation</span>
+        </div>
+        <div class="modes">
+          <button [class.selected]="selectedMode === 'tunisien'" (click)="selectMode('tunisien')">
+            🇹🇳 Tunisien
+          </button>
+          <button [class.selected]="selectedMode === 'francais'" (click)="selectMode('francais')">
+            🇫🇷 Français
+          </button>
+        </div>
+      </div>
+
+      <div class="messages" #messagesContainer>
+        <div
+          class="message"
+          *ngFor="let item of messages"
+          [class.user]="item.role === 'USER'"
+        >
+          <div class="bubble-avatar" *ngIf="item.role === 'BOT'">✦</div>
+
+          <div class="message-body">
+            <!-- Emergency Alert Banner -->
+            <div *ngIf="item.emergency" class="emergency-badge">
+              🚨 <strong>Alerte d'urgence médicale détectée</strong> — Suivez les consignes de sécurité ou contactez les urgences.
+            </div>
+
+            <div class="bubble">{{ item.content }}</div>
+
+            <!-- Metadata info for bot responses -->
+            <div *ngIf="item.role === 'BOT'" class="message-meta">
+              <span *ngIf="item.intention" class="tag-intention">Intention: {{ item.intention }}</span>
+              <span *ngFor="let cat of item.categories" class="tag-category">#{{ cat }}</span>
+              <span *ngFor="let src of item.sources" class="tag-source">📚 {{ src }}</span>
+              <span class="time">{{ item.createdAt | date:'HH:mm' }}</span>
+            </div>
+
+            <span *ngIf="item.role === 'USER'" class="time">{{ item.createdAt | date:'HH:mm' }}</span>
+          </div>
+
+          <div class="bubble-user" *ngIf="item.role === 'USER'">
+            {{ patientInitial }}
+          </div>
+        </div>
+
+        <div class="typing" *ngIf="sending">
+          <span></span><span></span><span></span> L’assistant analyse la base médicale…
+        </div>
+      </div>
+
+      <div class="suggestions">
+        <button *ngFor="let s of suggestions" (click)="useSuggestion(s)">
+          {{ s }}
+        </button>
+      </div>
+
+      <div class="composer">
+        <textarea
+          [(ngModel)]="question"
+          (keydown.enter)="$event.preventDefault(); send()"
+          rows="2"
+          [placeholder]="selectedMode === 'tunisien' ? 'اكتب سؤالك هنا بالتونسي أو بالفرنسي…' : 'Posez votre question médicale ici…'"
+        ></textarea>
+        <button class="send" (click)="send()" [disabled]="!question.trim() || sending" title="Envoyer">
+          ↑
+        </button>
+      </div>
+
+      <div class="composer-foot">
+        Appuyez sur Entrée pour envoyer • Données sécurisées avec votre profil patient
+      </div>
+    </section>
+  </div>
+</div>

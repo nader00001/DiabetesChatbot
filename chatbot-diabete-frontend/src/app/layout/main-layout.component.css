@@ -1,0 +1,50 @@
+:host { display: block; }
+.app-shell { min-height: 100vh; display: flex; background: #f6f8fb; color: #17324d; }
+.sidebar { width: 270px; min-width: 270px; background: #fff; border-right: 1px solid #e7edf3; display: flex; flex-direction: column; padding: 22px 16px 16px; position: sticky; top: 0; height: 100vh; z-index: 40; }
+.brand-row { display: flex; align-items: center; gap: 11px; padding: 0 8px 24px; }
+.brand-mark { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #0f766e, #25a18e); color: white; font-weight: 800; font-size: 20px; box-shadow: 0 8px 24px rgba(15,118,110,.18); }
+.brand-name { font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+.brand-tag { color: #8a9caf; font-size: 11px; margin-top: 2px; }
+.close-mobile { display: none; margin-left: auto; background: none; border: 0; font-size: 26px; color: #8a9caf; }
+.nav-section { padding-top: 7px; }
+.nav-label { font-size: 10px; font-weight: 800; color: #9aa9b9; letter-spacing: .12em; padding: 0 11px 10px; }
+.nav-section a { display: flex; align-items: center; gap: 11px; padding: 12px 11px; margin: 3px 0; border-radius: 11px; color: #637589; font-size: 14px; text-decoration: none; font-weight: 650; }
+.nav-section a:hover { background: #f2f7f7; color: #0f766e; }
+.nav-section a.active { background: #eaf7f4; color: #0f766e; }
+.nav-icon { width: 20px; text-align: center; font-size: 17px; }
+.nav-pill { margin-left: auto; font-size: 9px; padding: 2px 6px; border-radius: 999px; background: #dff4ee; color: #0f766e; font-weight: 800; }
+.sidebar-help { margin-top: auto; background: #f0f8f7; border: 1px solid #d9efea; border-radius: 14px; padding: 12px; display: flex; gap: 10px; }
+.help-icon { width: 28px; height: 28px; border-radius: 9px; background: #d7eee9; color: #0f766e; display:grid; place-items:center; font-weight: 800; }
+.sidebar-help strong { display:block; font-size: 12px; }
+.sidebar-help p { margin: 3px 0 0; color: #6d8292; font-size: 10px; line-height: 1.45; }
+.sidebar-user { margin-top: 12px; border-top: 1px solid #eef2f5; padding: 13px 7px 2px; display:flex; align-items:center; gap: 9px; }
+.avatar, .mini-avatar { border-radius: 50%; display:grid; place-items:center; font-weight: 800; }
+.avatar { width: 36px; height: 36px; background: #dff4ee; color:#0f766e; font-size: 14px; }
+.user-copy { min-width: 0; flex:1; }
+.user-copy strong { font-size: 12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-copy span { color:#8a9caf; font-size:10px; }
+.sidebar-user button { border:0; background:none; color:#95a4b2; cursor:pointer; font-size:16px; padding:4px; border-radius:6px; transition:color .2s; }
+.sidebar-user button:hover { color:#ef4444; }
+.main-area { flex:1; min-width:0; }
+.topbar { height: 70px; border-bottom: 1px solid #e7edf3; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); display:flex; align-items:center; justify-content:space-between; padding: 0 30px; position:sticky; top:0; z-index:30; }
+.breadcrumbs { display:flex; align-items:center; gap:9px; color:#95a4b2; font-size:12px; }
+.breadcrumbs strong { color:#476075; }
+.topbar-actions { display:flex; align-items:center; gap:13px; }
+.secure-badge { font-size:11px; color:#668092; padding:7px 12px; border:1px solid #e4edf0; border-radius:999px; background:#fbfdfd; display:flex; align-items:center; gap:5px; }
+.secure-badge span { color:#19a57d; font-size:8px; }
+.secure-badge.offline span { color:#ef4444; }
+.mini-avatar { width:34px; height:34px; background:#17324d; color:white; font-size:12px; cursor:pointer; }
+.menu-button { display:none; border:0; background:none; font-size:22px; color:#38546a; }
+.page-content { padding: 28px 30px 40px; max-width: 1500px; margin: 0 auto; }
+.mobile-overlay { display:none; }
+@media (max-width: 900px) {
+  .sidebar { position: fixed; left: -290px; transition: left .25s ease; }
+  .sidebar.open { left: 0; box-shadow: 18px 0 60px rgba(15,39,61,.16); }
+  .close-mobile { display:block; }
+  .mobile-overlay { display:block; position:fixed; inset:0; background:rgba(23,50,77,.28); z-index:35; }
+  .menu-button { display:block; }
+  .topbar { padding: 0 18px; }
+  .secure-badge { display:none; }
+  .breadcrumbs { display:none; }
+  .page-content { padding: 20px 16px 32px; }
+}

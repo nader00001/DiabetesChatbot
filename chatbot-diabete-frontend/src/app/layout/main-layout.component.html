@@ -1,0 +1,69 @@
+<div class="app-shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="brand-row">
+      <div class="brand-mark">D</div>
+      <div>
+        <div class="brand-name">DiabèteCare</div>
+        <div class="brand-tag">Votre assistant santé</div>
+      </div>
+      <button class="close-mobile" (click)="closeMenu()">×</button>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">ESPACE PATIENT</div>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">⌂</span><span>Tableau de bord</span>
+      </a>
+      <a routerLink="/chatbot" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">✦</span><span>Assistant IA</span><span class="nav-pill">RAG</span>
+      </a>
+      <a routerLink="/history" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">◷</span><span>Historique</span>
+      </a>
+      <a routerLink="/treatments" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">✚</span><span>Mes traitements</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">◉</span><span>Mon profil</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-help">
+      <div class="help-icon">?</div>
+      <div>
+        <strong>Besoin d'aide ?</strong>
+        <p>Consultez votre médecin pour toute décision thérapeutique.</p>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ initial }}</div>
+      <div class="user-copy">
+        <strong>{{ patient.firstName }} {{ patient.lastName }}</strong>
+        <span>{{ patient.typeDiabete | uppercase }}</span>
+      </div>
+      <button title="Déconnexion" (click)="logout()">⎋</button>
+    </div>
+  </aside>
+
+  <div class="mobile-overlay" *ngIf="menuOpen()" (click)="closeMenu()"></div>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button class="menu-button" (click)="menuOpen.set(true)">☰</button>
+      <div class="breadcrumbs">
+        <span>DiabèteCare</span><span>/</span><strong>Espace patient</strong>
+      </div>
+      <div class="topbar-actions">
+        <div class="secure-badge" [class.offline]="!auth.isBackendOnline()">
+          <span>●</span> {{ auth.isBackendOnline() ? 'API .NET connectée' : 'Mode local' }}
+        </div>
+        <div class="mini-avatar" routerLink="/profile" title="Voir mon profil">{{ initial }}</div>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet />
+    </section>
+  </main>
+</div>

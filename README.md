@@ -5,7 +5,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4)
 
-REST API that lets diabetic patients ask everyday questions (nutrition, treatment, glucose readings...) and get answers from an LLM that is aware of their medical profile. Built with **ASP.NET Core 10**, **Clean Architecture**, **DDD** and **CQRS**.
+Web application (Angular 18 + ASP.NET Core API) that lets diabetic patients ask everyday questions (nutrition, treatment, glucose readings...) and get answers from an LLM that is aware of their medical profile. The API is built with **ASP.NET Core 10**, **Clean Architecture**, **DDD** and **CQRS**.
 
 ## ✨ Features
 
@@ -18,6 +18,14 @@ REST API that lets diabetic patients ask everyday questions (nutrition, treatmen
 - **Request validation** with FluentValidation in a MediatR pipeline behavior.
 - **Consistent errors**: every failure is returned as RFC 7807 `ProblemDetails` (400 / 401 / 404 / 409 / 500).
 - **Graceful degradation**: provider errors never crash a request, and a demo mode runs without any AI service.
+
+## 📁 Repository
+
+| Folder | Content |
+|---|---|
+| `chatbot-diabete-frontend` | Angular 18 patient space, served by nginx in Docker |
+| `DiabetesChatbot.Backend` | ASP.NET Core API and xUnit tests |
+| `docker-compose.yml` | Runs the site, the API, PostgreSQL and Redis together |
 
 ## 🏗️ Architecture
 
@@ -88,30 +96,46 @@ Content-Type: application/json
 ### With Docker (recommended)
 
 ```bash
-cp .env.example .env   # optional: choose the AI provider, set the JWT secret and the ports
+cp .env.example .env   # then set DB_PASSWORD and JWT_SECRET
 docker compose up --build
 ```
 
-Starts the API, PostgreSQL and Redis. API: http://localhost:8080 — Swagger: http://localhost:8080/swagger
+Site: http://localhost:4200 — API: http://localhost:8080 — Swagger: http://localhost:8080/swagger
 
 ### Locally
 
 Requirements: .NET 10 SDK, PostgreSQL, and [Ollama](https://ollama.com) for the default AI provider.
 
 ```bash
+cd DiabetesChatbot.Backend
+
 ollama pull qwen2.5:7b
 ollama pull bge-m3
 
 dotnet user-secrets --project src/DiabetesChatbot.Api set "Jwt:Secret" "a-long-random-secret-of-at-least-32-chars"
+dotnet user-secrets --project src/DiabetesChatbot.Api set "Database:Username" "postgres"
+dotnet user-secrets --project src/DiabetesChatbot.Api set "Database:Password" "your-password"
 dotnet run --project src/DiabetesChatbot.Api
+```
+
+Then, in another terminal, start the site on http://localhost:4200:
+
+```bash
+cd chatbot-diabete-frontend
+npm install
+npm start
 ```
 
 In Development, EF Core migrations are applied automatically at startup. The `medical_knowledge` table starts empty: until it is filled, Ollama answers with a fallback message.
 
 ### Configuration
 
+No secret is stored in the repository. Docker reads them from `.env`; elsewhere, use environment variables (`Jwt:Secret` becomes `Jwt__Secret`) or user-secrets.
+
 | Setting | Values |
 |---|---|
+| `Jwt:Secret` | **Required**, at least 32 characters |
+| `Database:Host`, `Port`, `Name`, `Username`, `Password` | PostgreSQL connection. Username and password are **required** |
 | `Ai:Provider` | `Ollama` (default), `Gemini`, `Demo` |
 | `Gemini:ApiKey` | Key from https://aistudio.google.com. Empty: demo mode |
 | `ConnectionStrings:Redis` | e.g. `localhost:6379,abortConnect=false`. Empty: in-memory cache |
@@ -119,12 +143,13 @@ In Development, EF Core migrations are applied automatically at startup. The `me
 ### Tests
 
 ```bash
+cd DiabetesChatbot.Backend
 dotnet test
 ```
 
 ## ⚙️ CI/CD
 
-GitHub Actions (`.github/workflows/ci.yml`) builds the solution, runs the xUnit tests and builds the Docker image. On `master`/`main`, the image is then published to `ghcr.io`.
+GitHub Actions (`.github/workflows/ci.yml`) builds the API and the site, runs the xUnit tests, then builds both Docker images. On `master`/`main`, the images are published to `ghcr.io`.
 
 ## 🛣️ Roadmap
 

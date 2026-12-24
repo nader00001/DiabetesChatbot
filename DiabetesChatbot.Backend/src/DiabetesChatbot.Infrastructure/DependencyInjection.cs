@@ -22,10 +22,17 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>Crée la base si besoin et applique les migrations manquantes.</summary>
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    }
+
     private static void AddPersistence(IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection must be configured.");
+        // Lue ici, et non dans AddDbContext, pour qu'une erreur de configuration bloque le démarrage.
+        var connectionString = GetConnectionString(configuration);
 
         services.AddDbContext<AppDbContext>(options => options
             .UseNpgsql(connectionString)
@@ -36,11 +43,28 @@ public static class DependencyInjection
         services.AddScoped<IMedicalKnowledgeRepository, MedicalKnowledgeRepository>();
     }
 
+    /// <summary>
+    /// Une chaîne complète (<c>ConnectionStrings:DefaultConnection</c>, pratique avec user-secrets) est prioritaire.
+    /// Sinon, la connexion est construite à partir des variables <c>Database__*</c>.
+    /// </summary>
+    internal static string GetConnectionString(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            return connectionString;
+
+        var database = configuration.GetSection(DatabaseOptions.SectionName).Get<DatabaseOptions>();
+        return database is { IsComplete: true }
+            ? database.ToConnectionString()
+            : throw new InvalidOperationException(
+                "Base de données non configurée : définissez Database__Name, Database__Username et Database__Password.");
+    }
+
     private static void AddSecurity(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
-            .Validate(o => o.Secret.Length >= 32, "Jwt:Secret must be at least 32 characters long.")
+            .Validate(o => o.Secret.Length >= 32, "Jwt__Secret doit être défini et contenir au moins 32 caractères.")
             .ValidateOnStart();
 
         services.AddSingleton(TimeProvider.System);
